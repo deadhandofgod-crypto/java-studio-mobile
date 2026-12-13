@@ -141,7 +141,18 @@ class JavaBuildService(
                 d8Messages += "D8 completed without producing any .dex files"
                 false
             } else {
-                true
+                // Android 14+ requires dynamically loaded DEX/JAR/APK files to
+                // be read-only before DexClassLoader opens them.
+                val writable = producedDex.filterNot { dex ->
+                    runCatching { dex.setReadOnly() }.getOrDefault(false)
+                }
+                if (writable.isNotEmpty()) {
+                    d8Messages += "Could not mark generated DEX files read-only: " +
+                        writable.joinToString { it.name }
+                    false
+                } else {
+                    true
+                }
             }
         }.getOrElse { throwable ->
             d8Messages += throwable.stackTraceToString()
