@@ -7,9 +7,9 @@ Java Studio Mobile is a native Android Java learning and coding environment buil
 - The Android Studio project is initialized under this repository.
 - `:app:assembleDebug` completes successfully with the local JDK 17, Gradle 8.9, Android SDK 35, and build-tools 35.0.0 toolchain.
 - A debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
-- The ECJ/D8/DexClassLoader compiler pipeline is implemented and packaged. Desktop JVM verification now covers the requested Java program matrix, compile errors, and runtime exceptions, but the pipeline has not been exercised on an Android device or emulator in this environment.
+- The ECJ/D8/DexClassLoader compiler pipeline is implemented and packaged. Desktop JVM verification covers the requested Java program matrix, compile errors, and runtime exceptions. An Android instrumentation test now compiles, dexes, loads, and runs Hello World on an API 35 emulator through GitHub Actions.
 - Six JVM unit tests now pass, including a host-JVM compiler harness that compiles a Scanner program with ECJ, produces DEX with D8, and verifies the program with supplied standard input. This harness does not test Android `DexClassLoader` execution.
-- Android platform-tools and an emulator/device are not installed in the current environment, so installation, UI interaction, and on-device execution are still unverified.
+- The local sandbox still has no platform-tools, emulator, or connected physical device. The GitHub Actions emulator run installs the debug app and test APK and verifies the Hello World compiler path; UI navigation, physical-device behavior, the broader Android compiler matrix, and offline execution remain unverified.
 - See [COMPILER_VERIFICATION.md](COMPILER_VERIFICATION.md) for the audit findings, fixes, test results, and remaining Android verification gaps.
 
 This repository is an implemented project foundation, not a claim that every long-term product feature is finished.
@@ -148,13 +148,15 @@ Verified in the current environment:
 - Host-JVM ECJ/D8 checks compile and DEX the eight requested program categories, lambda syntax, a compilation failure, and a runtime-exception program.
 - The rebuilt APK contains the compiler classes, D8, `android.jar`, and lambda stubs.
 - A non-placeholder APK is generated and reports the expected debug application ID.
+- The [Android compiler verification workflow](https://github.com/deadhandofgod-crypto/java-studio-mobile/actions/runs/49158029402) installed the app on an API 35 emulator and passed one real instrumentation test. The test compiled Hello World with ECJ, produced DEX with D8, loaded it with `DexClassLoader`, and observed `Hello, World!`.
+- That Android test validates the `javax.lang.model.SourceVersion` compatibility class and the Android 14+ read-only DEX requirement on the emulator.
 
 Not yet verified:
 
-- Installation on a physical device or emulator.
+- Installation or execution on a physical device.
 - App launch and navigation on Android.
-- ECJ, D8, and `DexClassLoader` execution inside Android.
-- Android console input/output, runtime exceptions, timeout behavior, and cancellation.
+- The broader Android compiler matrix beyond Hello World.
+- Android console input/output through the UI, runtime exceptions, timeout behavior, and cancellation.
 - Offline execution with networking actually disabled.
-- Compiler instrumentation, navigation, storage, and UI tests.
+- Navigation, storage, and UI instrumentation tests.
 - Challenge execution and scoring.
